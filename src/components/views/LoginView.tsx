@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Lock, User, Eye, EyeOff, Sparkles, LogIn, ShieldCheck } from 'lucide-react';
-import { authService, DEFAULT_USERS } from '../../services/authService';
+import { authService } from '../../services/authService';
 import { UserAccount } from '../../types/auth';
 import { soundService } from '../../services/soundService';
 
@@ -9,6 +9,7 @@ interface LoginViewProps {
 }
 
 export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
+  const [users] = useState<UserAccount[]>(() => authService.getUsers());
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -38,10 +39,10 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
     }
   };
 
-  const handleQuickFill = (u: string, p: string) => {
+  const handleQuickFill = (u: string) => {
     soundService.playTap();
     setUsername(u);
-    setPassword(p);
+    setPassword('');
     setErrorMsg('');
   };
 
@@ -72,7 +73,7 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
                 type="text"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
-                placeholder="Ej. godtooro o wis"
+                placeholder="Ej. wis, lucia, rosa o godtooro"
                 className="w-full h-14 pl-12 pr-4 rounded-2xl border-2 border-slate-200 focus:border-sky-500 font-bold text-slate-800 focus:outline-none transition-colors"
                 autoCapitalize="none"
                 autoCorrect="off"
@@ -120,37 +121,50 @@ export const LoginView: React.FC<LoginViewProps> = ({ onLoginSuccess }) => {
           </button>
         </form>
 
-        {/* Quick Access Badges for Father and Son */}
+        {/* Quick Access Badges for All Profiles */}
         <div className="mt-6 pt-5 border-t border-slate-100 w-full">
           <div className="text-xs font-black text-slate-400 uppercase tracking-wider text-center mb-3">
             Acceso Rápido Directo:
           </div>
           <div className="grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => handleQuickFill('wis', '09052020')}
-              className="p-3 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100/70 text-left transition-all active:scale-95 group"
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-2xl">🦁</span>
-                <span className="text-xs font-black uppercase text-amber-800">Alumno</span>
-              </div>
-              <div className="font-black text-slate-800 text-sm">Wis</div>
-              <div className="text-[10px] text-amber-700 font-bold truncate">09052020</div>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => handleQuickFill('godtooro', '@b7pHUml')}
-              className="p-3 rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100/70 text-left transition-all active:scale-95 group"
-            >
-              <div className="flex items-center gap-2 mb-1">
-                <span className="text-2xl">👑</span>
-                <span className="text-xs font-black uppercase text-indigo-800">Admin</span>
-              </div>
-              <div className="font-black text-slate-800 text-sm">godtooro</div>
-              <div className="text-[10px] text-indigo-700 font-bold truncate">@b7pHUml</div>
-            </button>
+            {users.map((u) => {
+              const isAdmin = u.role === 'admin';
+              return (
+                <button
+                  key={u.id}
+                  type="button"
+                  onClick={() => handleQuickFill(u.username)}
+                  className={
+                    isAdmin
+                      ? 'p-3 rounded-2xl border-2 border-indigo-200 bg-indigo-50 hover:bg-indigo-100/70 text-left transition-all active:scale-95 group'
+                      : 'p-3 rounded-2xl border-2 border-amber-200 bg-amber-50 hover:bg-amber-100/70 text-left transition-all active:scale-95 group'
+                  }
+                >
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="text-2xl">{u.avatar}</span>
+                    <span
+                      className={
+                        isAdmin
+                          ? 'text-xs font-black uppercase text-indigo-800'
+                          : 'text-xs font-black uppercase text-amber-800'
+                      }
+                    >
+                      {isAdmin ? 'Admin' : 'Alumno'}
+                    </span>
+                  </div>
+                  <div className="font-black text-slate-800 text-sm truncate">{u.name}</div>
+                  <div
+                    className={
+                      isAdmin
+                        ? 'text-[10px] text-indigo-700 font-bold truncate'
+                        : 'text-[10px] text-amber-700 font-bold truncate'
+                    }
+                  >
+                    @{u.username}
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </div>

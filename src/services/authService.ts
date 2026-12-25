@@ -2,6 +2,7 @@ import { UserAccount, AuthSession } from '../types/auth';
 
 const USERS_STORAGE_KEY = 'wiskids_users_v1';
 const SESSION_STORAGE_KEY = 'wiskids_session_v1';
+const SEEDED_DEFAULTS_KEY = 'wiskids_seeded_default_users_v1';
 
 export const DEFAULT_USERS: UserAccount[] = [
   {
@@ -21,6 +22,24 @@ export const DEFAULT_USERS: UserAccount[] = [
     name: 'Wis',
     avatar: '🦁',
     createdAt: new Date().toISOString()
+  },
+  {
+    id: 'user_student_lucia',
+    username: 'lucia',
+    password: 'lucia123',
+    role: 'student',
+    name: 'Lucía',
+    avatar: '🦄',
+    createdAt: new Date().toISOString()
+  },
+  {
+    id: 'user_student_rosa',
+    username: 'rosa',
+    password: 'rosa123',
+    role: 'student',
+    name: 'Rosa',
+    avatar: '🦊',
+    createdAt: new Date().toISOString()
   }
 ];
 
@@ -30,9 +49,39 @@ class AuthService {
       const data = localStorage.getItem(USERS_STORAGE_KEY);
       if (!data) {
         this.saveUsers(DEFAULT_USERS);
+        localStorage.setItem(
+          SEEDED_DEFAULTS_KEY,
+          JSON.stringify(DEFAULT_USERS.map((u) => u.id))
+        );
         return DEFAULT_USERS;
       }
-      return JSON.parse(data) as UserAccount[];
+
+      const users = JSON.parse(data) as UserAccount[];
+      const seededRaw = localStorage.getItem(SEEDED_DEFAULTS_KEY);
+      const seededIds: string[] = seededRaw ? JSON.parse(seededRaw) : [];
+
+      let changed = false;
+      for (const def of DEFAULT_USERS) {
+        const alreadySeeded = seededIds.includes(def.id);
+        const alreadyExists = users.some(
+          (u) => u.id === def.id || u.username.toLowerCase() === def.username.toLowerCase()
+        );
+        if (!alreadySeeded && !alreadyExists) {
+          users.push(def);
+          seededIds.push(def.id);
+          changed = true;
+        } else if (!alreadySeeded) {
+          seededIds.push(def.id);
+          changed = true;
+        }
+      }
+
+      if (changed) {
+        this.saveUsers(users);
+        localStorage.setItem(SEEDED_DEFAULTS_KEY, JSON.stringify(seededIds));
+      }
+
+      return users;
     } catch {
       return DEFAULT_USERS;
     }

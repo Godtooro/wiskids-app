@@ -159,7 +159,10 @@ export class LocalStorageRepository implements IProgressRepository {
       const key = this.getKey(userId);
       const data = localStorage.getItem(key);
       if (!data) {
-        const initial = { ...INITIAL_PROFILE, id: userId || INITIAL_PROFILE.id };
+        const initial: UserProfile = {
+          ...JSON.parse(JSON.stringify(INITIAL_PROFILE)),
+          id: userId || INITIAL_PROFILE.id
+        };
         await this.saveProgress(initial, userId);
         return initial;
       }
@@ -184,11 +187,11 @@ export class LocalStorageRepository implements IProgressRepository {
         profile.geographyPassport.weekId = currentWeek;
         profile.geographyPassport.completedCategories = [];
       }
-      this.checkDailyStreak(profile);
+      this.checkDailyStreak(profile, userId);
       return profile;
     } catch (err) {
       console.error('Error reading user profile from localStorage:', err);
-      return INITIAL_PROFILE;
+      return JSON.parse(JSON.stringify(INITIAL_PROFILE));
     }
   }
 
@@ -201,7 +204,7 @@ export class LocalStorageRepository implements IProgressRepository {
     }
   }
 
-  private checkDailyStreak(profile: UserProfile): boolean {
+  private checkDailyStreak(profile: UserProfile, userId?: string): boolean {
     const today = new Date().toISOString().split('T')[0];
     if (profile.lastActiveDate === today) {
       return false;
@@ -220,7 +223,7 @@ export class LocalStorageRepository implements IProgressRepository {
     profile.lastActiveDate = today;
     profile.dailyCompletedToday = false;
     this.updateTrophies(profile);
-    this.saveProgress(profile);
+    this.saveProgress(profile, userId);
     return true;
   }
 

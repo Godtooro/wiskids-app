@@ -309,6 +309,7 @@ export interface UserProfile {
 }
 
 export interface IProgressRepository {
+  setActiveUserId?(userId: string | null): void;
   getProgress(userId?: string): Promise<UserProfile>;
   saveProgress(profile: UserProfile, userId?: string): Promise<void>;
   recordExerciseResult(exercise: Exercise, isCorrect: boolean, userId?: string): Promise<UserProfile>;

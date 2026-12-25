@@ -38,6 +38,7 @@ export const App: React.FC = () => {
         const session = authService.getCurrentSession();
         if (session && session.user) {
           setCurrentUser(session.user);
+          storageService.setActiveUserId?.(session.user.id);
           const loaded = await storageService.getProgress(session.user.id);
           // Sync name and avatar if newly created
           if (loaded.name !== session.user.name) {
@@ -60,6 +61,7 @@ export const App: React.FC = () => {
   const handleLoginSuccess = async (user: UserAccount) => {
     setIsLoading(true);
     setCurrentUser(user);
+    storageService.setActiveUserId?.(user.id);
     try {
       const loaded = await storageService.getProgress(user.id);
       loaded.name = user.name;
@@ -78,6 +80,7 @@ export const App: React.FC = () => {
 
   const handleLogout = () => {
     authService.logout();
+    storageService.setActiveUserId?.(null);
     setCurrentUser(null);
     setCurrentView('dashboard');
   };
