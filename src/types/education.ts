@@ -11,6 +11,8 @@ export type ExerciseType =
   | 'vertical_math'
   | 'visual_multiplication'
   | 'table_multiplication'
+  | 'multiplication_factors'
+  | 'multiplication_grid'
   // Geografía
   | 'map_pin'
   // Inglés
@@ -79,7 +81,13 @@ export interface DictationExerciseData extends BaseExercise {
 }
 
 export interface MathExerciseData extends BaseExercise {
-  type: 'horizontal_math' | 'vertical_math' | 'visual_multiplication' | 'table_multiplication';
+  type:
+    | 'horizontal_math'
+    | 'vertical_math'
+    | 'visual_multiplication'
+    | 'table_multiplication'
+    | 'multiplication_factors'
+    | 'multiplication_grid';
   operation: '+' | '-' | 'x';
   operand1: number;
   operand2: number;
@@ -90,6 +98,7 @@ export interface MathExerciseData extends BaseExercise {
     itemsPerGroup: number;
   };
   hasCarry?: boolean;
+  factorOptions?: number[];
 }
 
 export type GeographyCategory =

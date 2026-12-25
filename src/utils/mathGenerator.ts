@@ -185,3 +185,158 @@ export function generateMathExercise(currentStreak = 0, level = 1): MathExercise
     };
   }
 }
+
+function shuffleArray<T>(arr: T[]): T[] {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+export function generateMultiplicationTableSession(
+  tableNumber: number | 'all',
+  count = 10,
+  ordered = false
+): MathExerciseData[] {
+  const exercises: MathExerciseData[] = [];
+
+  if (tableNumber === 'all') {
+    const pairs: Array<{ a: number; b: number }> = [];
+    for (let a = 1; a <= 10; a++) {
+      for (let b = 1; b <= 10; b++) {
+        pairs.push({ a, b });
+      }
+    }
+    const chosen = shuffleArray(pairs).slice(0, count);
+    chosen.forEach(({ a, b }, idx) => {
+      exercises.push({
+        id: `math_table_all_${Date.now()}_${idx}_${a}x${b}`,
+        subject: 'matematicas',
+        level: 2,
+        type: 'table_multiplication',
+        title: `Tabla del ${a}`,
+        instructions: 'Calcula el resultado de la multiplicación.',
+        operation: 'x',
+        operand1: a,
+        operand2: b,
+        expectedResult: a * b,
+        hint: `Multiplicar ${a} × ${b} es sumar ${a} un total de ${b} veces.`
+      });
+    });
+    return exercises;
+  }
+
+  const multipliers = ordered
+    ? Array.from({ length: 10 }, (_, i) => i + 1)
+    : shuffleArray(Array.from({ length: 10 }, (_, i) => i + 1));
+
+  const selected = multipliers.slice(0, count);
+  selected.forEach((b, idx) => {
+    exercises.push({
+      id: `math_table_${tableNumber}_${Date.now()}_${idx}_${b}`,
+      subject: 'matematicas',
+      level: 2,
+      type: 'table_multiplication',
+      title: `Tabla del ${tableNumber}`,
+      instructions: `¿Cuánto es ${tableNumber} × ${b}?`,
+      operation: 'x',
+      operand1: tableNumber,
+      operand2: b,
+      expectedResult: tableNumber * b,
+      hint:
+        b > 1
+          ? `Si sabes ${tableNumber} × ${b - 1} = ${tableNumber * (b - 1)}, solo suma ${tableNumber} más.`
+          : `Cualquier número multiplicado por 1 es el mismo número.`
+    });
+  });
+
+  return exercises;
+}
+
+export function generateMultiplicationFactorsExercise(level = 2, indexSeed = 0): MathExerciseData {
+  const a = Math.floor(Math.random() * 8) + 2; // 2..9
+  const b = Math.floor(Math.random() * 8) + 2; // 2..9
+  const expectedResult = a * b;
+
+  const poolSet = new Set<number>([a, b]);
+  const candidates = shuffleArray([2, 3, 4, 5, 6, 7, 8, 9, 10]);
+  for (const c of candidates) {
+    if (poolSet.size >= 6) break;
+    poolSet.add(c);
+  }
+  const factorOptions = shuffleArray(Array.from(poolSet));
+
+  return {
+    id: `math_factors_${Date.now()}_${indexSeed}_${a}x${b}`,
+    subject: 'matematicas',
+    level,
+    type: 'multiplication_factors',
+    title: 'Adivina los factores',
+    instructions: `Elige dos números que multiplicados den ${expectedResult}.`,
+    operation: 'x',
+    operand1: a,
+    operand2: b,
+    expectedResult,
+    factorOptions,
+    hint: `Prueba buscando en las tablas: por ejemplo, ${a} × ${b} = ${expectedResult}.`
+  };
+}
+
+export function generateMultiplicationGridExercise(level = 2, indexSeed = 0): MathExerciseData {
+  const a = Math.floor(Math.random() * 8) + 2; // 2..9
+  const b = Math.floor(Math.random() * 8) + 2; // 2..9
+
+  return {
+    id: `math_grid_${Date.now()}_${indexSeed}_${a}x${b}`,
+    subject: 'matematicas',
+    level,
+    type: 'multiplication_grid',
+    title: 'Cuadrícula de multiplicar',
+    instructions: `Selecciona en la cuadrícula el área igual a ${a} × ${b}.`,
+    operation: 'x',
+    operand1: a,
+    operand2: b,
+    expectedResult: a * b,
+    hint: `Marca ${a} filas y ${b} columnas (o ${b} filas y ${a} columnas).`
+  };
+}
+
+export function generateMultiplicationGamesSession(
+  mode: 'factors' | 'grid' | 'mixed',
+  count = 6
+): MathExerciseData[] {
+  const exercises: MathExerciseData[] = [];
+  for (let i = 0; i < count; i++) {
+    if (mode === 'factors') {
+      exercises.push(generateMultiplicationFactorsExercise(2, i));
+    } else if (mode === 'grid') {
+      exercises.push(generateMultiplicationGridExercise(2, i));
+    } else {
+      if (i % 3 === 0) {
+        exercises.push(generateMultiplicationFactorsExercise(2, i));
+      } else if (i % 3 === 1) {
+        exercises.push(generateMultiplicationGridExercise(2, i));
+      } else {
+        const a = Math.floor(Math.random() * 9) + 2;
+        const b = Math.floor(Math.random() * 9) + 2;
+        exercises.push({
+          id: `math_mix_tbl_${Date.now()}_${i}`,
+          subject: 'matematicas',
+          level: 2,
+          type: 'table_multiplication',
+          title: `Tabla del ${a}`,
+          instructions: `Calcula cuánto es ${a} × ${b}.`,
+          operation: 'x',
+          operand1: a,
+          operand2: b,
+          expectedResult: a * b,
+          hint: `Piensa en la tabla del ${a}: ${a} × ${b}.`
+        });
+      }
+    }
+  }
+  return exercises;
+}
+

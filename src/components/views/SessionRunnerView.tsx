@@ -94,6 +94,8 @@ export const SessionRunnerView: React.FC<SessionRunnerViewProps> = ({
       case 'vertical_math':
       case 'visual_multiplication':
       case 'table_multiplication':
+      case 'multiplication_factors':
+      case 'multiplication_grid':
         return (
           <MathExercise
             key={currentExercise.id}

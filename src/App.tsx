@@ -17,10 +17,23 @@ import { TrophiesView } from './components/views/TrophiesView';
 import { ParentsDashboardView } from './components/views/ParentsDashboardView';
 import { AdminUsersView } from './components/views/AdminUsersView';
 import { GeographyHubView } from './components/views/GeographyHubView';
+import { MathHubView, MathGameMode } from './components/views/MathHubView';
 import { generateGeographyCategorySession } from './data/geographyData';
+import {
+  generateMultiplicationTableSession,
+  generateMultiplicationGamesSession
+} from './utils/mathGenerator';
 import { GeographyCategory } from './types/education';
 
-type ViewMode = 'dashboard' | 'session' | 'review' | 'trophies' | 'parents' | 'admin_users' | 'geography_hub';
+type ViewMode =
+  | 'dashboard'
+  | 'session'
+  | 'review'
+  | 'trophies'
+  | 'parents'
+  | 'admin_users'
+  | 'geography_hub'
+  | 'math_hub';
 
 export const App: React.FC = () => {
   const [currentUser, setCurrentUser] = useState<UserAccount | null>(null);
@@ -97,6 +110,10 @@ export const App: React.FC = () => {
       setCurrentView('geography_hub');
       return;
     }
+    if (subject === 'matematicas') {
+      setCurrentView('math_hub');
+      return;
+    }
 
     const titles: Record<Subject, string> = {
       lenguaje: 'Práctica de Lenguaje',
@@ -109,6 +126,37 @@ export const App: React.FC = () => {
     const session = generateSubjectSession(subject, profile, 6);
     setActiveExercises(session);
     setSessionTitle(titles[subject]);
+    setCurrentView('session');
+  };
+
+  const handleStartMathOperationsGame = (mode: MathGameMode) => {
+    if (mode === 'classic') {
+      const session = generateSubjectSession('matematicas', profile, 6);
+      setActiveExercises(session);
+      setSessionTitle('Operaciones Clásicas');
+      setCurrentView('session');
+      return;
+    }
+
+    const titles: Record<Exclude<MathGameMode, 'classic'>, string> = {
+      factors: 'Adivina los Factores (? × ? = N)',
+      grid: 'Cuadrícula de Multiplicar (10×10)',
+      mixed: 'Mix de Multiplicación'
+    };
+    const session = generateMultiplicationGamesSession(mode, 6);
+    setActiveExercises(session);
+    setSessionTitle(titles[mode]);
+    setCurrentView('session');
+  };
+
+  const handleStartMathTablePractice = (tableNumber: number | 'all', ordered: boolean) => {
+    const session = generateMultiplicationTableSession(tableNumber, 10, ordered);
+    setActiveExercises(session);
+    setSessionTitle(
+      tableNumber === 'all'
+        ? 'Todas las Tablas Mezcladas (1 al 10)'
+        : `Tabla del ${tableNumber} (${ordered ? 'En orden' : 'Mezclada'})`
+    );
     setCurrentView('session');
   };
 
@@ -252,6 +300,15 @@ export const App: React.FC = () => {
           <GeographyHubView
             profile={profile}
             onSelectCategory={handleStartGeographyCategorySession}
+            onBack={() => setCurrentView('dashboard')}
+          />
+        )}
+
+        {currentView === 'math_hub' && (
+          <MathHubView
+            profile={profile}
+            onStartOperationsGame={handleStartMathOperationsGame}
+            onStartTablePractice={handleStartMathTablePractice}
             onBack={() => setCurrentView('dashboard')}
           />
         )}
